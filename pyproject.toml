@@ -10,7 +10,7 @@ readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE", "src/ezpw/WORTLISTE_LIZENZ.txt"]
 authors = [{ name = "Timo Eck" }]
-requires-python = ">=3.9"
+requires-python = ">=3.10"
 dependencies = []
 keywords = ["passphrase", "password", "diceware", "deutsch", "cli"]
 classifiers = [
