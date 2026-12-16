@@ -2,22 +2,45 @@
 
 from __future__ import annotations
 
+import hashlib
 import math
 import secrets
 import string
 from functools import lru_cache
-from importlib.resources import files
+
+from ._wortliste import WOERTER
+
+# Prüfsumme der Wortliste (Wörter mit Zeilenumbruch verbunden). Sie steht bewusst
+# hier und nicht in _wortliste.py: Wer nur die Liste ändert, fällt auf.
+WORTLISTE_SHA256 = "46466b16ad2717972044443deb1952a20fc17d500461e156ea1c093857a229b3"
+WORTLISTE_LAENGE = 7776
 
 SONDERZEICHEN = string.punctuation
 ZEICHENKLASSEN_VOLL = (string.ascii_lowercase, string.ascii_uppercase, string.digits, SONDERZEICHEN)
 ZEICHENKLASSEN_EINFACH = (string.ascii_lowercase, string.ascii_uppercase, string.digits)
 
 
+class WortlisteFehler(RuntimeError):
+    """Die Wortliste ist verändert oder beschädigt."""
+
+
+def pruefe_wortliste(woerter: tuple[str, ...]) -> None:
+    """Bricht ab, wenn die Liste nicht genau die erwartete ist."""
+    summe = hashlib.sha256("\n".join(woerter).encode("utf-8")).hexdigest()
+    if summe != WORTLISTE_SHA256:
+        raise WortlisteFehler("Die Wortliste wurde verändert (Prüfsumme stimmt nicht). Bitte ezpw neu installieren.")
+    # Doppelte Absicherung, falls jemand Liste und Prüfsumme zusammen ändert.
+    if len(woerter) != WORTLISTE_LAENGE or len(set(woerter)) != WORTLISTE_LAENGE:
+        raise WortlisteFehler(f"Die Wortliste muss {WORTLISTE_LAENGE} verschiedene Wörter enthalten.")
+    if not all(w.isascii() and w.isalpha() and w.islower() for w in woerter):
+        raise WortlisteFehler("Die Wortliste darf nur Kleinbuchstaben ohne Umlaute enthalten.")
+
+
 @lru_cache(maxsize=1)
 def wortliste() -> tuple[str, ...]:
-    """Die deutsche Wortliste (7776 Wörter, siehe WORTLISTE_LIZENZ.txt)."""
-    text = files("ezpw").joinpath("wortliste_de.txt").read_text(encoding="utf-8")
-    return tuple(text.split())
+    """Die geprüfte deutsche Wortliste (siehe WORTLISTE_LIZENZ.txt)."""
+    pruefe_wortliste(WOERTER)
+    return WOERTER
 
 
 def passphrase(woerter: int = 6, trenner: str = "-", gross: bool = False, ziffer: bool = False) -> str:

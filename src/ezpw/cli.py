@@ -8,7 +8,7 @@ import subprocess
 import sys
 
 from . import __version__
-from .generator import entropie_passphrase, entropie_passwort, passphrase, passwort
+from .generator import WortlisteFehler, entropie_passphrase, entropie_passwort, passphrase, passwort
 
 # Unter dieser Stärke gibt ezpw einen Hinweis aus.
 MINDEST_BIT = 60
@@ -69,6 +69,9 @@ def main(argv: list[str] | None = None) -> int:
             bits = entropie_passphrase(args.woerter, args.ziffer)
     except ValueError as fehler:
         p.error(str(fehler))
+    except WortlisteFehler as fehler:
+        print(f"ezpw: Fehler: {fehler}", file=sys.stderr)
+        return 1
 
     # Ergebnis auf stdout, Hinweise auf stderr: so lässt sich ezpw in Skripten verwenden.
     print("\n".join(ergebnisse))

@@ -11,7 +11,7 @@ Stärke: 78 Bit
 Eine Passphrase aus sechs zufälligen Wörtern lässt sich leichter merken und tippen als `x7#Qk!9p`, und sie ist trotzdem deutlich stärker.
 
 - Zufall über Pythons `secrets`-Modul (kryptografisch sicher)
-- Deutsche Wortliste mit 7776 Wörtern, ohne Umlaute, damit sie sich auf jeder Tastatur tippen lässt
+- Deutsche Wortliste mit 7776 Wörtern, ohne Umlaute, damit sie sich auf jeder Tastatur tippen lässt. Sie ist fest im Code eingebaut und wird bei jedem Start über ihre Prüfsumme kontrolliert
 - Zeigt die Stärke in Bit an
 - Keine Abhängigkeiten, läuft komplett offline
 
@@ -56,6 +56,11 @@ Jedes Wort bringt knapp 13 Bit (log₂ 7776). Unter 60 Bit gibt EZPW einen Hinwe
 
 Am besten verwahrt ein Passwort-Manager deine Passwörter. Dann brauchst du dir nur noch dessen Master-Passphrase zu merken. Wo eine Seite Passkeys anbietet, sind diese noch sicherer.
 
+## Sicherheit
+
+- **Wortliste:** Die Wörter stehen in `_wortliste.py`, ihre SHA-256-Prüfsumme steht getrennt davon in `generator.py`. Wurde die Liste verändert, bricht ezpw mit einer Fehlermeldung ab, statt sie zu benutzen.
+- **Herkunft des Pakets:** Neue Versionen veröffentlicht ausschließlich der Workflow [publish.yml](.github/workflows/publish.yml) per [Trusted Publishing](https://docs.pypi.org/trusted-publishers/), ohne API-Token. PyPI zeigt zu jeder Datei eine Attestation, die belegt, aus welchem Commit dieses Repos sie gebaut wurde.
+
 ## Entwicklung
 
 ```bash
@@ -63,6 +68,8 @@ python3 -m venv .venv && . .venv/bin/activate
 pip install -e .
 python -m unittest discover -s tests
 ```
+
+Neue Version veröffentlichen: `__version__` in `src/ezpw/__init__.py` erhöhen, mergen und auf GitHub ein Release mit dem passenden Tag erstellen (z. B. `v2.1.0`). Den Rest erledigt die GitHub Action.
 
 ## Lizenz
 
