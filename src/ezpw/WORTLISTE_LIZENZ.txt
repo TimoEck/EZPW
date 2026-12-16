@@ -1,5 +1,5 @@
-Die Datei wortliste_de.txt ist die Liste de-7776-v1-diceware.txt aus
-https://github.com/dys2p/wordlists-de (Copyright 2022 dys2p), ohne die Würfelnummern.
+Die Wörter in _wortliste.py stammen aus der Liste de-7776-v1-diceware.txt
+von https://github.com/dys2p/wordlists-de (Copyright 2022 dys2p), ohne die Würfelnummern.
 
-Sie steht wahlweise unter Unlicense, CC0 1.0 oder BSD-3-Clause.
+Die Liste steht wahlweise unter Unlicense, CC0 1.0 oder BSD-3-Clause.
 EZPW nutzt sie unter CC0 1.0: https://creativecommons.org/publicdomain/zero/1.0/

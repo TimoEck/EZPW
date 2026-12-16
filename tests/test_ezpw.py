@@ -2,9 +2,18 @@ import contextlib
 import io
 import string
 import unittest
+from unittest import mock
 
 from ezpw.cli import main
-from ezpw.generator import entropie_passphrase, entropie_passwort, passphrase, passwort, wortliste
+from ezpw.generator import (
+    WortlisteFehler,
+    entropie_passphrase,
+    entropie_passwort,
+    passphrase,
+    passwort,
+    pruefe_wortliste,
+    wortliste,
+)
 
 
 class Wortliste(unittest.TestCase):
@@ -15,6 +24,15 @@ class Wortliste(unittest.TestCase):
 
     def test_nur_kleinbuchstaben_ohne_umlaute(self):
         self.assertTrue(all(set(w) <= set(string.ascii_lowercase) for w in wortliste()))
+
+    def test_veraendertes_wort_faellt_auf(self):
+        veraendert = ("passwort",) + wortliste()[1:]
+        with self.assertRaises(WortlisteFehler):
+            pruefe_wortliste(veraendert)
+
+    def test_fehlendes_wort_faellt_auf(self):
+        with self.assertRaises(WortlisteFehler):
+            pruefe_wortliste(wortliste()[:-1])
 
 
 class Passphrase(unittest.TestCase):
@@ -86,6 +104,13 @@ class Kommandozeile(unittest.TestCase):
     def test_still(self):
         _, _, err = self.ausfuehren("-s")
         self.assertEqual(err, "")
+
+    def test_kaputte_wortliste_bricht_ab(self):
+        with mock.patch("ezpw.cli.passphrase", side_effect=WortlisteFehler("kaputt")):
+            code, out, err = self.ausfuehren()
+        self.assertEqual(code, 1)
+        self.assertEqual(out, "")
+        self.assertIn("kaputt", err)
 
     def test_ungueltige_eingabe(self):
         with self.assertRaises(SystemExit):
