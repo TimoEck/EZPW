@@ -1,0 +1,30 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "ezpw"
+dynamic = ["version"]
+description = "Sichere deutsche Passphrasen und Passwörter im Terminal"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE", "src/ezpw/WORTLISTE_LIZENZ.txt"]
+authors = [{ name = "Timo Eck" }]
+requires-python = ">=3.10"
+dependencies = []
+keywords = ["passphrase", "password", "diceware", "deutsch", "cli"]
+classifiers = [
+    "Environment :: Console",
+    "Natural Language :: German",
+    "Programming Language :: Python :: 3",
+    "Topic :: Security",
+]
+
+[project.urls]
+Homepage = "https://github.com/TimoEck/EZPW"
+
+[project.scripts]
+ezpw = "ezpw.cli:main"
+
+[tool.hatch.version]
+path = "src/ezpw/__init__.py"
